@@ -1,2 +1,2 @@
-# projectile-motion-simulation-
+# index.html
 intactive projectile motion simulation 
