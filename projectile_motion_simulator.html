@@ -1,191 +1,42 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Projectile Motion Simulator</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Projectile Lab | Motion Simulator</title>
 <style>
-  :root { color-scheme: dark; --bg:#0b1220; --panel:#121d30; --accent:#56d6c9; --text:#eef4ff; --muted:#a9b8d0; }
-  * { box-sizing: border-box; }
-  body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:linear-gradient(140deg,#0b1220,#14243a); color:var(--text); }
-  main { max-width:1050px; margin:auto; padding:22px 16px 36px; }
-  h1 { margin:0 0 6px; font-size:clamp(1.6rem,4vw,2.5rem); }
-  .intro { color:var(--muted); margin:0 0 20px; }
-  .layout { display:grid; grid-template-columns: minmax(0,1.6fr) minmax(260px,1fr); gap:16px; }
-  .panel { background:rgba(18,29,48,.94); border:1px solid #263750; border-radius:18px; padding:18px; box-shadow:0 12px 30px #0002; }
-  canvas { width:100%; display:block; height:auto; background:#09111e; border-radius:12px; border:1px solid #25354b; }
-  .controls { display:grid; gap:20px; }
-  label { display:flex; justify-content:space-between; gap:12px; font-weight:650; margin-bottom:8px; }
-  output { color:var(--accent); font-variant-numeric:tabular-nums; }
-  input[type=range] { width:100%; accent-color:var(--accent); }
-  .buttons { display:flex; gap:10px; flex-wrap:wrap; }
-  button { border:0; border-radius:10px; padding:11px 16px; background:var(--accent); color:#06201e; font-weight:750; cursor:pointer; }
-  button.secondary { background:#263750; color:var(--text); }
-  .stats { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:16px; }
-  .stat { background:#0b1525; border-radius:12px; padding:12px; }
-  .stat small { color:var(--muted); display:block; margin-bottom:4px; }
-  .stat strong { font-size:1.25rem; font-variant-numeric:tabular-nums; }
-  .equations { color:var(--muted); font-size:.93rem; line-height:1.65; margin-top:14px; }
-  .equations code { color:#d7e9ff; }
-  .note { font-size:.85rem; color:var(--muted); margin-top:14px; }
-  @media(max-width:760px) { .layout { grid-template-columns:1fr; } main { padding:16px 12px 28px; } }
-</style>
-</head>
-<body>
-<main>
-  <h1>Projectile Motion Simulator</h1>
-  <p class="intro">Change the launch angle and initial speed. Watch the projectile move and see its height, range and flight time update.</p>
-  <div class="layout">
-    <section class="panel">
-      <canvas id="scene" width="900" height="520" aria-label="Animated projectile motion trajectory"></canvas>
-      <div class="buttons" style="margin-top:14px">
-        <button id="play">▶ Launch / Replay</button>
-        <button id="pause" class="secondary">Ⅱ Pause</button>
-      </div>
-      <p class="note">Ideal model: air resistance is ignored, and the projectile lands at the same height from which it was launched.</p>
-    </section>
-    <section class="panel controls">
-      <div>
-        <label for="angle">Launch angle <output id="angleVal">45°</output></label>
-        <input id="angle" type="range" min="0" max="90" step="1" value="45">
-      </div>
-      <div>
-        <label for="speed">Initial speed <output id="speedVal">20 m/s</output></label>
-        <input id="speed" type="range" min="5" max="40" step="1" value="20">
-      </div>
-      <div class="stats">
-        <div class="stat"><small>Maximum height</small><strong id="height">—</strong></div>
-        <div class="stat"><small>Horizontal range</small><strong id="range">—</strong></div>
-        <div class="stat"><small>Flight time</small><strong id="time">—</strong></div>
-        <div class="stat"><small>Time elapsed</small><strong id="elapsed">0.00 s</strong></div>
-      </div>
-      <div class="equations">
-        <strong>Equations (g = 9.81 m/s²)</strong><br>
-        H = (u² sin² θ) / (2g)<br>
-        R = (u² sin 2θ) / g<br>
-        T = (2u sin θ) / g<br>
-        x = (u cos θ)t<br>
-        y = (u sin θ)t − ½gt²
-      </div>
-    </section>
-  </div>
-</main>
+:root{--bg:#08111f;--panel:#101d30;--panel2:#14243a;--line:#263a55;--text:#eef5ff;--muted:#9bb0ca;--blue:#56a8ff;--cyan:#56e0d0;--gold:#ffc96b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#142b49 0,transparent 45%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}header{max-width:1200px;margin:auto;padding:28px 22px 18px;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}.brand{display:flex;gap:13px;align-items:center}.logo{width:48px;height:48px;border-radius:15px;background:linear-gradient(135deg,var(--blue),var(--cyan));display:grid;place-items:center;color:#061322;font-size:25px;font-weight:900}.eyebrow{color:var(--cyan);font-size:11px;letter-spacing:2px;font-weight:800}.brand h1{font-size:25px;margin:0}.brand p{margin:2px 0 0;color:var(--muted);font-size:13px}.tag{border:1px solid #34506e;border-radius:99px;padding:8px 13px;color:#c9dcf5;font-size:12px;background:#10223a}main{max-width:1200px;margin:auto;padding:0 22px 35px;display:grid;grid-template-columns:300px 1fr;gap:18px}.panel{background:linear-gradient(180deg,#122139,#0e1a2c);border:1px solid var(--line);border-radius:18px;overflow:hidden}.panelhead{padding:17px 19px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}.panelhead h2{font-size:15px;margin:0}.section{padding:17px 19px;border-bottom:1px solid #20334c}.section:last-child{border-bottom:0}.labelrow{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;color:#c9d8ea;font-size:13px}.value{color:var(--cyan);font-weight:800;font-variant-numeric:tabular-nums}.inputrow{display:flex;gap:8px;align-items:center}.inputrow input[type=number]{width:72px;background:#091525;border:1px solid #314762;color:white;border-radius:8px;padding:7px;text-align:center}.unit{color:var(--muted);font-size:12px}.slider{width:100%;accent-color:var(--blue);cursor:pointer}.presets{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.preset{border:1px solid #344b66;background:#14263d;color:#cbdcf0;padding:7px 10px;border-radius:8px;font-size:12px;cursor:pointer}.preset:hover,.preset.active{border-color:var(--blue);color:white;background:#1c3b5d}.btnrow{display:flex;gap:9px;flex-wrap:wrap}.btn{border:0;border-radius:10px;padding:10px 14px;font-weight:750;cursor:pointer;background:linear-gradient(135deg,var(--blue),#69d8e6);color:#061322}.btn.secondary{background:#1b2c43;color:#dbe9f8;border:1px solid #354b65}.check{display:flex;gap:9px;align-items:center;color:#c5d5e8;font-size:13px;margin-top:12px}.check input{accent-color:var(--blue)}.stagepanel{min-width:0}.stage{padding:15px;position:relative}.canvaswrap{border:1px solid #263d58;border-radius:13px;overflow:hidden;background:#071423;position:relative}.canvaswrap canvas{display:block;width:100%;height:auto;aspect-ratio:900/470}.legend{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:12px;padding:13px 4px 0}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;padding:0 15px 15px}.stat{background:#0b1829;border:1px solid #243951;border-radius:12px;padding:13px}.stat .name{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px}.stat strong{display:block;font-size:22px;margin-top:5px;font-variant-numeric:tabular-nums}.stat small{color:#7f96b2;font-size:11px}.formula{margin:0 15px 15px;padding:14px 16px;background:#0b1829;border:1px solid #243951;border-radius:12px;color:#b8cce3;font-size:13px}.formula b{color:var(--gold)}.formula code{color:#a6e8e0;font-size:12px}.foot{max-width:1200px;margin:auto;padding:0 22px 25px;color:#7087a3;font-size:12px;text-align:center}@media(max-width:850px){main{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}header{padding-top:20px}.brand h1{font-size:22px}}@media(max-width:420px){main,header{padding-left:12px;padding-right:12px}.stats{gap:7px}.stat strong{font-size:19px}.stage{padding:9px}}
+</style></head><body>
+<header><div class="brand"><div class="logo">↗</div><div><div class="eyebrow">INTERACTIVE PHYSICS</div><h1>Projectile Lab</h1><p>Explore the mathematics of motion</p></div></div><div class="tag">● Ideal projectile · No air resistance</div></header>
+<main><aside class="panel"><div class="panelhead"><h2>Launch controls</h2><span class="eyebrow">LIVE</span></div>
+<div class="section"><div class="labelrow"><label for="angle">Launch angle</label><span class="value" id="angleOut">45°</span></div><input class="slider" id="angle" type="range" min="0" max="90" step="1" value="45"><div class="presets"><button class="preset" data-angle="15">15°</button><button class="preset" data-angle="30">30°</button><button class="preset active" data-angle="45">45°</button><button class="preset" data-angle="60">60°</button><button class="preset" data-angle="75">75°</button></div></div>
+<div class="section"><div class="labelrow"><label for="speed">Initial speed</label><span class="value" id="speedOut">25 m/s</span></div><input class="slider" id="speed" type="range" min="5" max="60" step="1" value="25"></div>
+<div class="section"><div class="labelrow"><label for="gravity">Gravity</label><span class="value" id="gravityOut">9.8 m/s²</span></div><input class="slider" id="gravity" type="range" min="1" max="20" step="0.1" value="9.8"></div>
+<div class="section"><div class="labelrow"><label for="height">Launch height</label><span class="value" id="heightOut">0 m</span></div><input class="slider" id="height" type="range" min="0" max="50" step="1" value="0"></div>
+<div class="section"><div class="btnrow"><button class="btn" id="launch">▶ Launch</button><button class="btn secondary" id="pause">Ⅱ Pause</button><button class="btn secondary" id="reset">↻ Reset</button></div><label class="check"><input type="checkbox" id="trail" checked> Show trajectory path</label><label class="check"><input type="checkbox" id="vectors" checked> Show velocity vector</label></div>
+</aside><section class="panel stagepanel"><div class="panelhead"><h2>Live trajectory</h2><span class="value" id="status">READY</span></div><div class="stage"><div class="canvaswrap"><canvas id="scene" width="900" height="470" aria-label="Animated projectile trajectory"></canvas></div><div class="legend"><span><i class="dot" style="background:#57aaff"></i>Projectile path</span><span><i class="dot" style="background:#ffc96b"></i>Projectile</span><span><i class="dot" style="background:#56e0d0"></i>Velocity vector</span></div></div>
+<div class="stats"><div class="stat"><div class="name">Maximum height</div><strong id="maxH">15.9 m</strong><small>above launch point</small></div><div class="stat"><div class="name">Horizontal range</div><strong id="range">63.8 m</strong><small>ground distance</small></div><div class="stat"><div class="name">Flight time</div><strong id="time">3.61 s</strong><small>until landing</small></div><div class="stat"><div class="name">Peak time</div><strong id="peak">1.80 s</strong><small>to maximum height</small></div></div>
+<div class="formula"><b>Physics model</b><br><code>x = v₀ cos(θ) · t</code> &nbsp; <code>y = h₀ + v₀ sin(θ) · t − ½gt²</code><br><span id="calcText">At 45°, the horizontal and vertical components are equal.</span></div></section></main><div class="foot">Projectile Lab · Change the controls to investigate angle, speed, gravity and height. This ideal model ignores air resistance.</div>
 <script>
-(() => {
-  const canvas = document.getElementById('scene');
-  const ctx = canvas.getContext('2d');
-  const angleEl = document.getElementById('angle');
-  const speedEl = document.getElementById('speed');
-  const $ = id => document.getElementById(id);
-  const g = 9.81;
-  let angle = 45, u = 20, t = 0, playing = true, last = 0;
-  let width = canvas.width, height = canvas.height;
-
-  function values() {
-    const rad = angle * Math.PI / 180;
-    const ux = u * Math.cos(rad), uy = u * Math.sin(rad);
-    const flight = 2 * uy / g;
-    const maxH = uy * uy / (2 * g);
-    const range = ux * flight;
-    return {rad, ux, uy, flight, maxH, range};
-  }
-  function updateStats() {
-    const v = values();
-    $('angleVal').textContent = angle + '°';
-    $('speedVal').textContent = u + ' m/s';
-    $('height').textContent = v.maxH.toFixed(2) + ' m';
-    $('range').textContent = v.range.toFixed(2) + ' m';
-    $('time').textContent = v.flight.toFixed(2) + ' s';
-    $('elapsed').textContent = Math.min(t, v.flight).toFixed(2) + ' s';
-  }
-  function draw() {
-    const v = values();
-    ctx.clearRect(0,0,width,height);
-    // sky background and ground
-    const grad = ctx.createLinearGradient(0,0,0,height);
-    grad.addColorStop(0,'#0b1b31'); grad.addColorStop(1,'#132b40');
-    ctx.fillStyle = grad; ctx.fillRect(0,0,width,height);
-    const padL=70, padR=38, padT=38, padB=70;
-    const usableW=width-padL-padR, usableH=height-padT-padB;
-    const maxX=Math.max(v.range*1.12, 5);
-    const maxY=Math.max(v.maxH*1.35, 3);
-    const sx=usableW/maxX, sy=usableH/maxY;
-    const groundY=height-padB;
-    const X=x=>padL+x*sx, Y=y=>groundY-y*sy;
-
-    // grid
-    ctx.strokeStyle='#23384f'; ctx.lineWidth=1;
-    for(let i=0;i<=5;i++){
-      const gy=padT+i*usableH/5;
-      ctx.beginPath();ctx.moveTo(padL,gy);ctx.lineTo(width-padR,gy);ctx.stroke();
-    }
-    ctx.strokeStyle='#7890aa';ctx.lineWidth=2;
-    ctx.beginPath();ctx.moveTo(padL,groundY);ctx.lineTo(width-padR,groundY);ctx.stroke();
-    ctx.fillStyle='#a9b8d0';ctx.font='14px system-ui';ctx.fillText('Ground level',padL+4,groundY+28);
-
-    // full trajectory
-    ctx.strokeStyle='#56d6c9';ctx.lineWidth=3;ctx.setLineDash([8,7]);
-    ctx.beginPath();
-    const steps=150;
-    for(let i=0;i<=steps;i++){
-      const tt=v.flight*i/steps;
-      const x=v.ux*tt, y=Math.max(0,v.uy*tt-.5*g*tt*tt);
-      if(i===0)ctx.moveTo(X(x),Y(y));else ctx.lineTo(X(x),Y(y));
-    }
-    ctx.stroke();ctx.setLineDash([]);
-
-    // height guide
-    ctx.strokeStyle='#ffca72';ctx.lineWidth=2;ctx.setLineDash([5,5]);
-    ctx.beginPath();ctx.moveTo(X(v.range/2),Y(v.maxH));ctx.lineTo(X(v.range/2),groundY);ctx.stroke();ctx.setLineDash([]);
-    ctx.fillStyle='#ffca72';ctx.font='bold 15px system-ui';
-    ctx.fillText('H = '+v.maxH.toFixed(2)+' m',Math.min(X(v.range/2)+10,width-170),Y(v.maxH)-10);
-
-    // range arrow
-    ctx.strokeStyle='#e8edf7';ctx.lineWidth=2;
-    ctx.beginPath();ctx.moveTo(X(0),groundY+43);ctx.lineTo(X(v.range),groundY+43);ctx.stroke();
-    ctx.beginPath();ctx.moveTo(X(v.range)-8,groundY+36);ctx.lineTo(X(v.range),groundY+43);ctx.lineTo(X(v.range)-8,groundY+50);ctx.stroke();
-    ctx.fillStyle='#e8edf7';ctx.font='bold 15px system-ui';
-    ctx.fillText('R = '+v.range.toFixed(2)+' m',Math.max(padL,X(v.range/2)-55),groundY+64);
-
-    // launch angle and launch direction
-    const originX=X(0), originY=groundY;
-    ctx.fillStyle='#dce8f8';ctx.beginPath();ctx.arc(originX,originY,7,0,Math.PI*2);ctx.fill();
-    const arrowLen=70;
-    ctx.strokeStyle='#ff8d8d';ctx.lineWidth=3;
-    ctx.beginPath();ctx.moveTo(originX,originY);ctx.lineTo(originX+arrowLen*Math.cos(v.rad),originY-arrowLen*Math.sin(v.rad));ctx.stroke();
-    ctx.fillStyle='#ff8d8d';ctx.font='bold 15px system-ui';ctx.fillText('u = '+u+' m/s',originX+14,originY-82);
-    ctx.fillStyle='#dce8f8';ctx.fillText('θ = '+angle+'°',originX+50,originY-18);
-
-    // animated ball
-    const tt=Math.min(t,v.flight);
-    const bx=v.ux*tt, by=Math.max(0,v.uy*tt-.5*g*tt*tt);
-    ctx.shadowColor='#56d6c9';ctx.shadowBlur=18;
-    ctx.fillStyle='#56d6c9';ctx.beginPath();ctx.arc(X(bx),Y(by),12,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
-    ctx.fillStyle='#eef4ff';ctx.font='14px system-ui';
-    ctx.fillText('Projectile',Math.min(X(bx)+15,width-105),Y(by)-15);
-    updateStats();
-  }
-  function resize(){
-    const rect=canvas.getBoundingClientRect();
-    const dpr=Math.min(window.devicePixelRatio||1,2);
-    canvas.width=Math.max(320,Math.round(rect.width*dpr));
-    canvas.height=Math.round(rect.width*520/900*dpr);
-    width=canvas.width;height=canvas.height;draw();
-  }
-  function frame(now){
-    if(!last)last=now;
-    const dt=Math.min((now-last)/1000,.04);last=now;
-    if(playing){t+=dt;if(t>=values().flight){t=values().flight;playing=false;}}
-    draw();requestAnimationFrame(frame);
-  }
-  function reset(){t=0;playing=true;last=0;draw();}
-  angleEl.addEventListener('input',()=>{angle=Number(angleEl.value);reset();});
-  speedEl.addEventListener('input',()=>{u=Number(speedEl.value);reset();});
-  $('play').addEventListener('click',reset);
-  $('pause').addEventListener('click',()=>{playing=false;});
-  window.addEventListener('resize',resize);
-  resize();requestAnimationFrame(frame);
-})();
-</script>
-</body>
-</html>
+const $=id=>document.getElementById(id),canvas=$('scene'),ctx=canvas.getContext('2d');let t=0,running=false,last=0,anim=0,points=[];
+function vals(){return{a:+$('angle').value*Math.PI/180,v:+$('speed').value,g:+$('gravity').value,h:+$('height').value}}
+function calc(){let {a,v,g,h}=vals(),vy=v*Math.sin(a),vx=v*Math.cos(a),tf=(vy+Math.sqrt(vy*vy+2*g*h))/g,peak=vy/g,hm=h+vy*vy/(2*g),range=vx*tf;return{vx,vy,tf,peak,hm,range}}
+function update(){let {a,v,g,h}=vals(),c=calc();$('angleOut').textContent=$('angle').value+'°';$('speedOut').textContent=v+' m/s';$('gravityOut').textContent=g.toFixed(1)+' m/s²';$('heightOut').textContent=h+' m';$('maxH').textContent=c.hm.toFixed(1)+' m';$('range').textContent=c.range.toFixed(1)+' m';$('time').textContent=c.tf.toFixed(2)+' s';$('peak').textContent=c.peak.toFixed(2)+' s';$('calcText').textContent=`Horizontal speed: ${c.vx.toFixed(2)} m/s · Vertical launch speed: ${c.vy.toFixed(2)} m/s · Total height: ${c.hm.toFixed(2)} m.`;document.querySelectorAll('[data-angle]').forEach(b=>b.classList.toggle('active',+b.dataset.angle===+$('angle').value));if(!running){t=0;points=[];draw()}}
+function draw(){let W=canvas.width,H=canvas.height,{a,v,g,h}=vals(),c=calc();ctx.clearRect(0,0,W,H);let margin={l:65,r:25,t:25,b:50},pw=W-margin.l-margin.r,ph=H-margin.t-margin.b,maxX=Math.max(c.range*1.08,10),maxY=Math.max(c.hm*1.2,10);const X=x=>margin.l+x/maxX*pw,Y=y=>margin.t+(maxY-y)/maxY*ph;
+// background and grid
+ctx.fillStyle='#071423';ctx.fillRect(0,0,W,H);ctx.strokeStyle='#1a2d43';ctx.lineWidth=1;for(let i=0;i<=5;i++){let x=margin.l+i*pw/5,y=margin.t+i*ph/5;ctx.beginPath();ctx.moveTo(x,margin.t);ctx.lineTo(x,margin.t+ph);ctx.stroke();ctx.beginPath();ctx.moveTo(margin.l,y);ctx.lineTo(margin.l+pw,y);ctx.stroke()}
+ctx.fillStyle='#8fa7c3';ctx.font='13px system-ui';ctx.textAlign='center';for(let i=0;i<=5;i++)ctx.fillText((maxX*i/5).toFixed(0),margin.l+i*pw/5,H-22);ctx.textAlign='right';for(let i=0;i<=5;i++)ctx.fillText((maxY*(5-i)/5).toFixed(0),margin.l-12,margin.t+i*ph/5+4);ctx.textAlign='center';ctx.fillText('Horizontal distance (m)',margin.l+pw/2,H-5);ctx.save();ctx.translate(18,margin.t+ph/2);ctx.rotate(-Math.PI/2);ctx.fillText('Height (m)',0,0);ctx.restore();
+// ground and launch point
+ctx.strokeStyle='#7189a5';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(margin.l,Y(0));ctx.lineTo(W-margin.r,Y(0));ctx.stroke();ctx.fillStyle='#56e0d0';ctx.beginPath();ctx.arc(X(0),Y(h),5,0,Math.PI*2);ctx.fill();
+let end=Math.min(t,c.tf),steps=180;ctx.beginPath();for(let i=0;i<=steps;i++){let tt=c.tf*i/steps,x=c.vx*tt,y=h+c.vy*tt-.5*g*tt*tt;if(i===0)ctx.moveTo(X(x),Y(y));else ctx.lineTo(X(x),Y(y))}ctx.setLineDash([6,6]);ctx.strokeStyle='rgba(86,168,255,.35)';ctx.lineWidth=2;ctx.stroke();ctx.setLineDash([]);
+if($('trail').checked&&points.length){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(X(p.x),Y(p.y)):ctx.moveTo(X(p.x),Y(p.y)));ctx.strokeStyle='#56a8ff';ctx.lineWidth=3;ctx.shadowColor='#56a8ff';ctx.shadowBlur=10;ctx.stroke();ctx.shadowBlur=0}
+let x=c.vx*end,y=Math.max(0,h+c.vy*end-.5*g*end*end),px=X(x),py=Y(y);
+if($('vectors').checked){let scale=3.2,ux=c.vx,uy=c.vy-g*end;arrow(px,py,px+ux*scale,py-uy*scale,'#56e0d0');arrow(px,py,px+c.vx*scale,py-c.vy*scale,'#6b91ff');arrow(px,py,px,py+(g*end)*scale,'#ff8e8e')}
+ctx.beginPath();ctx.arc(px,py,9,0,Math.PI*2);ctx.fillStyle='#ffc96b';ctx.shadowColor='#ffc96b';ctx.shadowBlur=18;ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#fff1c9';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#ffc96b';ctx.font='bold 13px system-ui';ctx.textAlign='left';ctx.fillText(`t = ${end.toFixed(2)} s`,Math.min(px+15,W-100),Math.max(py-15,20));
+// peak marker
+ctx.fillStyle='#56e0d0';ctx.beginPath();ctx.arc(X(c.vx*c.peak),Y(c.hm),4,0,Math.PI*2);ctx.fill();ctx.fillStyle='#9bece3';ctx.font='12px system-ui';ctx.fillText('H max',Math.min(X(c.vx*c.peak)+10,W-65),Math.max(Y(c.hm)-10,18));
+}
+function arrow(x1,y1,x2,y2,color){ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();let ang=Math.atan2(y2-y1,x2-x1),len=9;ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-len*Math.cos(ang-.45),y2-len*Math.sin(ang-.45));ctx.lineTo(x2-len*Math.cos(ang+.45),y2-len*Math.sin(ang+.45));ctx.closePath();ctx.fill()}
+function frame(now){if(!running)return;let dt=Math.min((now-last)/1000,.04);last=now;t+=dt;let c=calc(),{a,v,g,h}=vals(),x=c.vx*t,y=h+c.vy*t-.5*g*t*t;if(y>=0){points.push({x,y});if(points.length>500)points.shift()}else{t=c.tf;running=false;$('status').textContent='LANDED';$('launch').textContent='▶ Launch';$('pause').textContent='Ⅱ Pause'}draw();if(running)anim=requestAnimationFrame(frame)}
+$('launch').addEventListener('click',()=>{if(t>=calc().tf){t=0;points=[]}running=true;last=performance.now();$('status').textContent='IN MOTION';$('launch').textContent='↻ Restart';anim=requestAnimationFrame(frame)});$('pause').addEventListener('click',()=>{running=!running;if(running){last=performance.now();$('status').textContent='IN MOTION';anim=requestAnimationFrame(frame)}else{$('status').textContent='PAUSED';$('pause').textContent='▶ Resume'}if(running)$('pause').textContent='Ⅱ Pause'});$('reset').addEventListener('click',()=>{running=false;t=0;points=[];$('status').textContent='READY';$('launch').textContent='▶ Launch';$('pause').textContent='Ⅱ Pause';update()});['angle','speed','gravity','height','trail','vectors'].forEach(id=>$(id).addEventListener('input',()=>{running=false;t=0;points=[];$('status').textContent='READY';$('launch').textContent='▶ Launch';update()}));document.querySelectorAll('[data-angle]').forEach(b=>b.addEventListener('click',()=>{$('angle').value=b.dataset.angle;update()}));update();
+</script></body></html>
