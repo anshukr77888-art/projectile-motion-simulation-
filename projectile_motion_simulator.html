@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projectile Motion Simulator</title>
+<style>
+  :root { color-scheme: dark; --bg:#0b1220; --panel:#121d30; --accent:#56d6c9; --text:#eef4ff; --muted:#a9b8d0; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:linear-gradient(140deg,#0b1220,#14243a); color:var(--text); }
+  main { max-width:1050px; margin:auto; padding:22px 16px 36px; }
+  h1 { margin:0 0 6px; font-size:clamp(1.6rem,4vw,2.5rem); }
+  .intro { color:var(--muted); margin:0 0 20px; }
+  .layout { display:grid; grid-template-columns: minmax(0,1.6fr) minmax(260px,1fr); gap:16px; }
+  .panel { background:rgba(18,29,48,.94); border:1px solid #263750; border-radius:18px; padding:18px; box-shadow:0 12px 30px #0002; }
+  canvas { width:100%; display:block; height:auto; background:#09111e; border-radius:12px; border:1px solid #25354b; }
+  .controls { display:grid; gap:20px; }
+  label { display:flex; justify-content:space-between; gap:12px; font-weight:650; margin-bottom:8px; }
+  output { color:var(--accent); font-variant-numeric:tabular-nums; }
+  input[type=range] { width:100%; accent-color:var(--accent); }
+  .buttons { display:flex; gap:10px; flex-wrap:wrap; }
+  button { border:0; border-radius:10px; padding:11px 16px; background:var(--accent); color:#06201e; font-weight:750; cursor:pointer; }
+  button.secondary { background:#263750; color:var(--text); }
+  .stats { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:16px; }
+  .stat { background:#0b1525; border-radius:12px; padding:12px; }
+  .stat small { color:var(--muted); display:block; margin-bottom:4px; }
+  .stat strong { font-size:1.25rem; font-variant-numeric:tabular-nums; }
+  .equations { color:var(--muted); font-size:.93rem; line-height:1.65; margin-top:14px; }
+  .equations code { color:#d7e9ff; }
+  .note { font-size:.85rem; color:var(--muted); margin-top:14px; }
+  @media(max-width:760px) { .layout { grid-template-columns:1fr; } main { padding:16px 12px 28px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Projectile Motion Simulator</h1>
+  <p class="intro">Change the launch angle and initial speed. Watch the projectile move and see its height, range and flight time update.</p>
+  <div class="layout">
+    <section class="panel">
+      <canvas id="scene" width="900" height="520" aria-label="Animated projectile motion trajectory"></canvas>
+      <div class="buttons" style="margin-top:14px">
+        <button id="play">▶ Launch / Replay</button>
+        <button id="pause" class="secondary">Ⅱ Pause</button>
+      </div>
+      <p class="note">Ideal model: air resistance is ignored, and the projectile lands at the same height from which it was launched.</p>
+    </section>
+    <section class="panel controls">
+      <div>
+        <label for="angle">Launch angle <output id="angleVal">45°</output></label>
+        <input id="angle" type="range" min="0" max="90" step="1" value="45">
+      </div>
+      <div>
+        <label for="speed">Initial speed <output id="speedVal">20 m/s</output></label>
+        <input id="speed" type="range" min="5" max="40" step="1" value="20">
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Maximum height</small><strong id="height">—</strong></div>
+        <div class="stat"><small>Horizontal range</small><strong id="range">—</strong></div>
+        <div class="stat"><small>Flight time</small><strong id="time">—</strong></div>
+        <div class="stat"><small>Time elapsed</small><strong id="elapsed">0.00 s</strong></div>
+      </div>
+      <div class="equations">
+        <strong>Equations (g = 9.81 m/s²)</strong><br>
+        H = (u² sin² θ) / (2g)<br>
+        R = (u² sin 2θ) / g<br>
+        T = (2u sin θ) / g<br>
+        x = (u cos θ)t<br>
+        y = (u sin θ)t − ½gt²
+      </div>
+    </section>
+  </div>
+</main>
+<script>
+(() => {
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d');
+  const angleEl = document.getElementById('angle');
+  const speedEl = document.getElementById('speed');
+  const $ = id => document.getElementById(id);
+  const g = 9.81;
+  let angle = 45, u = 20, t = 0, playing = true, last = 0;
+  let width = canvas.width, height = canvas.height;
+
+  function values() {
+    const rad = angle * Math.PI / 180;
+    const ux = u * Math.cos(rad), uy = u * Math.sin(rad);
+    const flight = 2 * uy / g;
+    const maxH = uy * uy / (2 * g);
+    const range = ux * flight;
+    return {rad, ux, uy, flight, maxH, range};
+  }
+  function updateStats() {
+    const v = values();
+    $('angleVal').textContent = angle + '°';
+    $('speedVal').textContent = u + ' m/s';
+    $('height').textContent = v.maxH.toFixed(2) + ' m';
+    $('range').textContent = v.range.toFixed(2) + ' m';
+    $('time').textContent = v.flight.toFixed(2) + ' s';
+    $('elapsed').textContent = Math.min(t, v.flight).toFixed(2) + ' s';
+  }
+  function draw() {
+    const v = values();
+    ctx.clearRect(0,0,width,height);
+    // sky background and ground
+    const grad = ctx.createLinearGradient(0,0,0,height);
+    grad.addColorStop(0,'#0b1b31'); grad.addColorStop(1,'#132b40');
+    ctx.fillStyle = grad; ctx.fillRect(0,0,width,height);
+    const padL=70, padR=38, padT=38, padB=70;
+    const usableW=width-padL-padR, usableH=height-padT-padB;
+    const maxX=Math.max(v.range*1.12, 5);
+    const maxY=Math.max(v.maxH*1.35, 3);
+    const sx=usableW/maxX, sy=usableH/maxY;
+    const groundY=height-padB;
+    const X=x=>padL+x*sx, Y=y=>groundY-y*sy;
+
+    // grid
+    ctx.strokeStyle='#23384f'; ctx.lineWidth=1;
+    for(let i=0;i<=5;i++){
+      const gy=padT+i*usableH/5;
+      ctx.beginPath();ctx.moveTo(padL,gy);ctx.lineTo(width-padR,gy);ctx.stroke();
+    }
+    ctx.strokeStyle='#7890aa';ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(padL,groundY);ctx.lineTo(width-padR,groundY);ctx.stroke();
+    ctx.fillStyle='#a9b8d0';ctx.font='14px system-ui';ctx.fillText('Ground level',padL+4,groundY+28);
+
+    // full trajectory
+    ctx.strokeStyle='#56d6c9';ctx.lineWidth=3;ctx.setLineDash([8,7]);
+    ctx.beginPath();
+    const steps=150;
+    for(let i=0;i<=steps;i++){
+      const tt=v.flight*i/steps;
+      const x=v.ux*tt, y=Math.max(0,v.uy*tt-.5*g*tt*tt);
+      if(i===0)ctx.moveTo(X(x),Y(y));else ctx.lineTo(X(x),Y(y));
+    }
+    ctx.stroke();ctx.setLineDash([]);
+
+    // height guide
+    ctx.strokeStyle='#ffca72';ctx.lineWidth=2;ctx.setLineDash([5,5]);
+    ctx.beginPath();ctx.moveTo(X(v.range/2),Y(v.maxH));ctx.lineTo(X(v.range/2),groundY);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='#ffca72';ctx.font='bold 15px system-ui';
+    ctx.fillText('H = '+v.maxH.toFixed(2)+' m',Math.min(X(v.range/2)+10,width-170),Y(v.maxH)-10);
+
+    // range arrow
+    ctx.strokeStyle='#e8edf7';ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(X(0),groundY+43);ctx.lineTo(X(v.range),groundY+43);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(X(v.range)-8,groundY+36);ctx.lineTo(X(v.range),groundY+43);ctx.lineTo(X(v.range)-8,groundY+50);ctx.stroke();
+    ctx.fillStyle='#e8edf7';ctx.font='bold 15px system-ui';
+    ctx.fillText('R = '+v.range.toFixed(2)+' m',Math.max(padL,X(v.range/2)-55),groundY+64);
+
+    // launch angle and launch direction
+    const originX=X(0), originY=groundY;
+    ctx.fillStyle='#dce8f8';ctx.beginPath();ctx.arc(originX,originY,7,0,Math.PI*2);ctx.fill();
+    const arrowLen=70;
+    ctx.strokeStyle='#ff8d8d';ctx.lineWidth=3;
+    ctx.beginPath();ctx.moveTo(originX,originY);ctx.lineTo(originX+arrowLen*Math.cos(v.rad),originY-arrowLen*Math.sin(v.rad));ctx.stroke();
+    ctx.fillStyle='#ff8d8d';ctx.font='bold 15px system-ui';ctx.fillText('u = '+u+' m/s',originX+14,originY-82);
+    ctx.fillStyle='#dce8f8';ctx.fillText('θ = '+angle+'°',originX+50,originY-18);
+
+    // animated ball
+    const tt=Math.min(t,v.flight);
+    const bx=v.ux*tt, by=Math.max(0,v.uy*tt-.5*g*tt*tt);
+    ctx.shadowColor='#56d6c9';ctx.shadowBlur=18;
+    ctx.fillStyle='#56d6c9';ctx.beginPath();ctx.arc(X(bx),Y(by),12,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+    ctx.fillStyle='#eef4ff';ctx.font='14px system-ui';
+    ctx.fillText('Projectile',Math.min(X(bx)+15,width-105),Y(by)-15);
+    updateStats();
+  }
+  function resize(){
+    const rect=canvas.getBoundingClientRect();
+    const dpr=Math.min(window.devicePixelRatio||1,2);
+    canvas.width=Math.max(320,Math.round(rect.width*dpr));
+    canvas.height=Math.round(rect.width*520/900*dpr);
+    width=canvas.width;height=canvas.height;draw();
+  }
+  function frame(now){
+    if(!last)last=now;
+    const dt=Math.min((now-last)/1000,.04);last=now;
+    if(playing){t+=dt;if(t>=values().flight){t=values().flight;playing=false;}}
+    draw();requestAnimationFrame(frame);
+  }
+  function reset(){t=0;playing=true;last=0;draw();}
+  angleEl.addEventListener('input',()=>{angle=Number(angleEl.value);reset();});
+  speedEl.addEventListener('input',()=>{u=Number(speedEl.value);reset();});
+  $('play').addEventListener('click',reset);
+  $('pause').addEventListener('click',()=>{playing=false;});
+  window.addEventListener('resize',resize);
+  resize();requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
